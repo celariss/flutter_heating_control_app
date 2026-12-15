@@ -1,8 +1,12 @@
 # Toolchain used to build latest version :
-- Flutter 3.47.9
+- Flutter 3.50.3
 - OpenJDK 25.0.3 (Android Studio 2026.1.4)
 
 # Changed log
+## V1.1.5 (2026-12-15) :
+- updated to flutter 3.50.3
+- improved entities management in devices editor page
+
 ## V1.1.4 (2026-11-08) :
 - new features added to settings page :
 	- save button : saves, to a JSON file, all settings but MQTT credentials and server settings

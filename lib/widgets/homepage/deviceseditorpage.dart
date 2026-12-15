@@ -132,17 +132,8 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
       name = device.name;
       entity = device.serverEntity;
     }
-    Widget leading = Icon(Common.getDeviceIconData());
-    Widget title = Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Flexible(child:
-        Text(
-          name,
-          overflow: TextOverflow.fade,
-          style: TextStyle(fontSize: Common.getRadioListTextSize(),
-          fontWeight: FontWeight.bold, color: null)
-        ),
-      ),
-      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+
+    List<Widget> children = [
         Common.createTransparentIconButton(Icons.edit,
           onPressed: () async {
             await editDeviceProperties(
@@ -159,7 +150,22 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
           },
         ),
         //const SizedBox(width: 20)
-      ]),
+      ];
+    if (!entities.values.any(((element) => element.serverEntity==device?.serverEntity))) {
+      children.insert(0, Center(child: Icon(Icons.warning, color: AppTheme().warningColor)));
+    }
+
+    Widget leading = Icon(Common.getDeviceIconData());
+    Widget title = Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Flexible(child:
+        Text(
+          name,
+          overflow: TextOverflow.fade,
+          style: TextStyle(fontSize: Common.getRadioListTextSize(),
+          fontWeight: FontWeight.bold, color: null)
+        ),
+      ),
+      Row(mainAxisAlignment: MainAxisAlignment.end, children: children),
     ]);
 
     return StatefulBuilder(
@@ -244,7 +250,10 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
     currentEntities.addAll(freeEntities);
     if (currentDeviceEntity.isNotEmpty) {
       if (currentEntities.any((element) => element.serverEntity == currentDeviceEntity) == false) {
-        currentEntities.add( entities.values.firstWhere((element) => element.serverEntity == currentDeviceEntity) );
+        try {
+          currentEntities.add( entities.values.firstWhere((element) => element.serverEntity == currentDeviceEntity) );
+        }
+        catch(e) {}
       }
     }
 
