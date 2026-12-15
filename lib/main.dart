@@ -6,7 +6,7 @@
 library;
 
 import 'package:event/event.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:heating_control_app/widgets/homepage/deviceseditorpage.dart';
 import 'package:heating_control_app/widgets/homepage/themeseditorpage.dart';

@@ -4,7 +4,7 @@
 /// License: BSD 3-Clause
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'package:intl/locale.dart' as intl;
 

@@ -6,7 +6,7 @@ library;
 
 import 'dart:math';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import '../utils/platform.dart';
 import '../utils/localizations.dart';
@@ -64,7 +64,7 @@ class MyMenuItem {
   MyMenuItem(this.icon, this.text, this.value);
 }
 
-enum DlgButtons { close, okCancel, continueCancel }
+enum DlgButtons { close, okCancel, continueCancel, cancel }
 
 /// Class used to identify the position of a field inside a schedule
 /// This position may point a schedule item, a timeslot set inside a schedule item,
@@ -501,6 +501,16 @@ class Common {
                       if (onValidate != null) {
                         onValidate();
                       }
+                    },
+                  ),
+                ];
+                break;
+              case DlgButtons.cancel:
+                actions = [
+                  Common.createTextButton(
+                    wcLocalizations().cancelAction,
+                    onPressed: () {
+                      Navigator.of(context).pop();
                     },
                   ),
                 ];

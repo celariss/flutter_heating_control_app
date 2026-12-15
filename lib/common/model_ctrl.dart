@@ -956,7 +956,7 @@ class ModelCtrl {
         }
       }
     } else if (topic == Settings().MQTT.onDevicesTopic) {
-      List devicesData = jsonDecode(payload);
+      List devicesData = payload!='' ? jsonDecode(payload) : [];
       Map<String,Device> newDevices = {};
       for (Map devData in devicesData) {
         String serverEntity = '?';
@@ -970,7 +970,7 @@ class ModelCtrl {
       _devices = newDevices;
       onDevicesEvent.broadcast(Value(_devices));
     } else if (topic == Settings().MQTT.onEntitiesTopic) {
-      List entitiesData = jsonDecode(payload);
+      List entitiesData = payload!='' ? jsonDecode(payload) : [];
       Map<String,Entity> entities = {};
       for (Map entData in entitiesData) {
         String devname = '?';
@@ -986,15 +986,17 @@ class ModelCtrl {
       _entities = entities;
       onEntitiesEvent.broadcast(Value(_entities));
     } else if (topic == Settings().MQTT.onSchedulerTopic) {
-      _schedulerData = jsonDecode(payload);
-      _savedSchedulerData = jsonDecode(payload);
+      _schedulerData = payload!='' ? jsonDecode(payload) : {};
+      _savedSchedulerData = payload!='' ? jsonDecode(payload) : {};
       _todayActiveSetpoints = getScheduleSetpoints(DateTime.now());
       onSchedulesEvent.broadcast(Value(_schedulerData));
     } else if (topic == Settings().MQTT.onResponseTopic) {
-      Map responseData = jsonDecode(payload);
-      _onServerResponse(responseData);
+      if (payload!='') {
+        Map responseData = jsonDecode(payload);
+        _onServerResponse(responseData);
+      }
     } else if (topic.startsWith(Settings().MQTT.onDeviceChangeTopic.replaceFirst('#', ''))) {
-      Map data = jsonDecode(payload);
+      Map data = payload!='' ? jsonDecode(payload) : {};
       _onDeviceChange(topic, data);
     }
     /*} catch (e) {
@@ -1038,7 +1040,7 @@ class ModelCtrl {
         }
       }
 
-      if (device != null) {
+      if (device != null && data.isNotEmpty) {
         device.actualSetpoint = data['setpoint'];
         //if (_devices[deviceName]!.pendingSetpoint == value) {
         device.pendingSetpoint = null;
@@ -1051,8 +1053,8 @@ class ModelCtrl {
         if (data['max_temp'] != null) {
           device.maxTemperature = data['max_temp'];
         }
+        onDevicesEvent.broadcast(Value(_devices));
       }
-      onDevicesEvent.broadcast(Value(_devices));
     }
   }
 

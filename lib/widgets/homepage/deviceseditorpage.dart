@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:event/event.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../common/common.dart';
 import '../../common/model_ctrl.dart';
@@ -20,6 +20,7 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
   Map<String, Device> devices = {};
   List<String> orderedDevices = [];
   Map<String, Entity> entities = {};
+  List<Entity> freeEntities = [];
 
 
 
@@ -32,6 +33,7 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
     entities = ModelCtrl().getEntities();
     ModelCtrl().onEntitiesEvent.subscribe(_onEntitiesEvent);
     ModelCtrl().onMessageEvent.subscribe(_onMessageEvent);
+    refreshFreeEntities();
   }
 
 
@@ -46,17 +48,34 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
   void _onDevicesEvent(Value<Map<String, Device>> args) {
     devices = ModelCtrl().getDevices();
     orderedDevices = devices.keys.toList();
+    refreshFreeEntities();
     setState(() {});
   }
 
   void _onEntitiesEvent(Value<Map<String, Entity>> args) {
     entities = ModelCtrl().getEntities();
+    refreshFreeEntities();
     setState(() {});
   }
 
   // We need to update the AppBafr to reflect connexion state in connexion icon
   void _onMessageEvent(Value<MessageInfo> args) {
     setState(() {});
+  }
+
+  void refreshFreeEntities() {
+    List<String> usedEntities = [];
+    for (Device device in devices.values) {
+      if (!usedEntities.contains(device.serverEntity)) {
+        usedEntities.add(device.serverEntity);
+      }
+    }
+    freeEntities = [];
+    for (Entity entity in entities.values) {
+      if (!usedEntities.contains(entity.serverEntity)) {
+        freeEntities.add(entity);
+      }
+    }
   }
 
   @override
@@ -73,7 +92,8 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
             await editDeviceProperties(
               context,
               wcLocalizations().new_,
-              entities.entries.first.value.serverEntity,
+              freeEntities.isNotEmpty ? freeEntities[0].serverEntity : "",
+              freeEntities.isNotEmpty,
               false,
               (deviceName, tapedName, deviceEntity) {
                 ModelCtrl().createDevice(tapedName, deviceEntity);
@@ -130,6 +150,7 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
               name,
               entity,
               true,
+              true,
               (deviceName, tapedName, deviceEntity) {
                 ModelCtrl().setDeviceEntity(deviceName, deviceEntity);
                 ModelCtrl().setDeviceName(deviceName, tapedName);
@@ -154,12 +175,12 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
   }
 
   Future<void> editDeviceProperties(
-      BuildContext context, String deviceName, String deviceEntity, bool showDeleteBtn,
+      BuildContext context, String deviceName, String deviceEntity, bool showOkBtn, bool showDeleteBtn,
       void Function(String deviceName, String tapedName, String deviceEntity) onValidate) async {
     var nameCtrl = TextEditingController(text: deviceName);
     
     await Common.showModalDialog(context,
-        dlgButtons: DlgButtons.okCancel,
+        dlgButtons: showOkBtn ? DlgButtons.okCancel : DlgButtons.cancel,
         title: wcLocalizations().devicesEditorEditTitle,
         insetPadding: const EdgeInsets.all(0),
         onValidate: () => onValidate(deviceName, nameCtrl.text, deviceEntity),
@@ -219,9 +240,17 @@ class _DevicesEditorPageState extends State<DevicesEditorPage> {
   }
 
   List<DropdownMenuItem<String>> createDropdownList(String currentDeviceEntity) {
+    List<Entity> currentEntities = [];
+    currentEntities.addAll(freeEntities);
+    if (currentDeviceEntity.isNotEmpty) {
+      if (currentEntities.any((element) => element.serverEntity == currentDeviceEntity) == false) {
+        currentEntities.add( entities.values.firstWhere((element) => element.serverEntity == currentDeviceEntity) );
+      }
+    }
+
     List<DropdownMenuItem<String>> result;
     bool currentEntityIsMissing = true;
-    result = entities.values.map(
+    result = currentEntities.map(
       (e) {
         Color color = AppTheme().specialTextColor;
         if (e.serverEntity==currentDeviceEntity) {

@@ -7,7 +7,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:heating_control_app/utils/localizations.dart';
 import '../utils/configuration.dart';
 import 'mqtt_settings.dart';

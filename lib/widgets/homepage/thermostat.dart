@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:heating_control_app/common/settings.dart';
 import 'package:sleek_circular_slider/sleek_circular_slider.dart';
 
@@ -24,11 +24,10 @@ class Thermostat {
     Color autoColor = AppTheme().focusColor;
     Color pendingColor = AppTheme().background2Color;
     Color titleColor = AppTheme().normalTextColor;
-    bool bActive = device.actualSetpoint > 0.0 && device.currentTemperature > 0.0;
 
     List<Widget> createFirstLine() {
       List<Widget> line = [];
-      if (!bActive || (!manualMode && !autoMode && !showResetButton && device.isAvailable)) {
+      if (!manualMode && !autoMode && !showResetButton && device.isAvailable) {
         line.add(const Spacer());
       } else {
         line.add(manualMode
@@ -64,9 +63,6 @@ class Thermostat {
       const SizedBox(height: 7),
       SleekCircularSlider(
         innerWidget: (value) {
-          if (!bActive) {
-            return const SizedBox(height: 10);
-          }
           return Column(mainAxisAlignment: MainAxisAlignment.start, children: [
             SizedBox(
                 height: 45,
@@ -113,16 +109,14 @@ class Thermostat {
           animationEnabled: false,
           customColors: CustomSliderColors(
             progressBarColors: null,
-            progressBarColor: !bActive
-                ? AppTheme().background1Color
-                : pending
+            progressBarColor: pending
                     ? pendingColor
                     : manualMode
                         ? manualColor
                         : autoMode
                             ? autoColor
                             : normalColor,
-            trackColor: bActive ? AppTheme().specialTextColor : AppTheme().background1Color,
+            trackColor: AppTheme().specialTextColor,
           ),
           customWidths: CustomSliderWidths(progressBarWidth: 10, handlerSize: 5),
           /*infoProperties: InfoProperties(
